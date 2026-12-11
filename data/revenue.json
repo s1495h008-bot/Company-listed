@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T23:17:43.597024+08:00",
+  "updated_at": "2026-12-12T00:19:30.655233+08:00",
   "report_month": "2026-10",
   "companies": [
     {
@@ -156,15 +156,15 @@
       "name_zh": "久裕",
       "name_en": "JoyTech",
       "market": "otc",
-      "report_month": "2026-10",
-      "revenue_month": 120492.0,
-      "revenue_prev_month": 115017.0,
-      "revenue_prev_year_month": 88129.0,
-      "revenue_ytd": 1137239.0,
-      "revenue_prev_year_ytd": 817320.0,
-      "revenue_month_yoy": 36.72,
-      "revenue_month_mom": 4.76,
-      "revenue_ytd_yoy": 39.14
+      "report_month": "2026-11",
+      "revenue_month": 135813.0,
+      "revenue_prev_month": 120492.0,
+      "revenue_prev_year_month": 88407.0,
+      "revenue_ytd": 1273052.0,
+      "revenue_prev_year_ytd": 905727.0,
+      "revenue_month_yoy": 53.62,
+      "revenue_month_mom": 12.72,
+      "revenue_ytd_yoy": 40.56
     },
     {
       "code": "8938",
