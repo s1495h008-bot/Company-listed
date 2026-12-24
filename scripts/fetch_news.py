@@ -42,7 +42,8 @@ def parse(xml, name, month, start):
             continue
         if not start <= when < start + timedelta(days=31):
             continue
-        if "營收" not in title and "自行車" not in title:
+        # 「巨大」也是普通形容詞，標題要另外出現營收或自行車才算
+        if name == "巨大" and not re.search("營收|自行車|捷安特", title):
             continue
         seen.add(key)
         rank = 0 if re.search(rf"(?<!\d){month}月", title) else 1
@@ -63,18 +64,24 @@ def main():
     for c in d["companies"]:
         if not c.get("core"):
             continue
-        q = urllib.parse.quote(f"{c['name_zh']} 自行車 {m}月營收")
-        url = f"https://news.google.com/rss/search?q={q}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
-        try:
-            r = requests.get(url, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
-            r.raise_for_status()
-            found = parse(r.content, c["name_zh"], m, start)
-            print(f"  {c['name_zh']}: {len(found)} 則")
-            if found:
-                news[c["code"]] = found
-        except Exception as exc:
-            print(f"::warning::{c['name_zh']} 新聞搜尋失敗: {exc}")
-        time.sleep(1)
+        found, seen = [], set()
+        for words in (f"{c['name_zh']} {m}月營收", f"{c['name_zh']} {c['code']} 營收", f"{c['name_zh']} 自行車 {m}月營收"):
+            q = urllib.parse.quote(words)
+            url = f"https://news.google.com/rss/search?q={q}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
+            try:
+                r = requests.get(url, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
+                r.raise_for_status()
+                for item in parse(r.content, c["name_zh"], m, start):
+                    if item["title"] not in seen:
+                        seen.add(item["title"])
+                        found.append(item)
+            except Exception as exc:
+                print(f"::warning::{c['name_zh']} 新聞搜尋失敗: {exc}")
+            time.sleep(1)
+        print(f"  {c['name_zh']}: {len(found)} 則")
+        if found:
+            found.sort(key=lambda i: 0 if re.search(rf"(?<!\d){m}月", i["title"]) else 1)
+            news[c["code"]] = found[:MAX_ITEMS]
     new = {"month": ym, "items": news}
     if new != old:
         with open(OUT, "w", encoding="utf-8") as f:

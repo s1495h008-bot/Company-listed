@@ -262,7 +262,7 @@ function renderNews() {
   const m = monthNo(DATA.report_month), ok = NEWS.month === DATA.report_month;
   $('news').innerHTML = DATA.companies.filter(c => c.core).map(c => {
     const list = (ok && NEWS.items[c.code] || []).filter(n => /^https:\/\//.test(n.url));
-    const q = encodeURIComponent(`${c.name_zh} 自行車 ${m}月營收`);
+    const q = encodeURIComponent(`${c.name_zh} ${m}月營收`);
     return `<div class="news-co"><h3>${esc(name(c))}<a class="mops-link" target="_blank" rel="noopener" href="https://news.google.com/search?q=${q}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant">${t(`搜尋 ${m} 月營收`, 'Search news')} ↗</a></h3>` +
       (list.length ? `<ul>${list.slice(0, 3).map(n => `<li><a target="_blank" rel="noopener" href="${esc(n.url)}">${esc(n.title)}</a> <small>${esc(n.source)} ${esc(n.date.slice(5).replace('-', '/'))}</small></li>`).join('')}</ul>` : `<small>${t('還沒有找到新聞', 'No headlines found yet')}</small>`) + '</div>';
   }).join('');
