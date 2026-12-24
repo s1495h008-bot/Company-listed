@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """
-Fetch monthly revenue from TWSE/TPEx OpenAPIs via CORS proxy.
+Fetch monthly revenue from the TWSE/TPEx OpenAPIs.
+
+A company that cannot be fetched keeps its last good figures (fetch_failed=true)
+instead of being overwritten. Every month is archived in data/history/.
 """
 
 import json
@@ -22,20 +25,14 @@ UA = (
     "Chrome/124.0.0.0 Safari/537.36"
 )
 
-TWSE_URL = "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
-TPEX_URLS = [
-    "https://www.tpex.org.tw/openapi/v1/t187ap05_O",
-    "https://www.tpex.org.tw/openapi/v1/t187ap05_R",
-    "https://www.tpex.org.tw/openapi/v1/tpex_monthly_revenue",
-]
-TWSE_URLS_EXTRA = [
-    "https://openapi.twse.com.tw/v1/opendata/t187ap05_R",
-]
-WATCH_CODES = {"8933", "6804", "4559", "8938", "5291"}
+HISTORY_DIR    = os.path.join(BASE, "..", "data", "history")
 
-PROXIES = [
-    "cloudflare",
-    None,
+# (url, route order). TWSE blocks GitHub's servers, so it goes through the
+# Cloudflare Worker first; TPEx blocks the Worker, so it goes direct first.
+SOURCES = [
+    ("https://openapi.twse.com.tw/v1/opendata/t187ap05_L", ("cloudflare", None)),       # 上市
+    ("https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O", (None, "cloudflare")),    # 上櫃
+    ("https://www.tpex.org.tw/openapi/v1/t187ap05_R", (None, "cloudflare")),            # 興櫃
 ]
 
 
@@ -46,11 +43,6 @@ def _proxy_url(target: str, proxy: str | None) -> str:
     if proxy == "cloudflare":
         return f"https://silent-bonus-fc0a.s1495h008.workers.dev/?url={enc}"
     return target
-
-
-def load_companies():
-    with open(COMPANIES_FILE, encoding="utf-8") as f:
-        return json.load(f)
 
 
 def safe_num(s):
@@ -84,26 +76,14 @@ def parse_ym(ym_raw: str) -> str | None:
     return None
 
 
-def infer_report_month(all_data: dict = None) -> str:
-    if all_data:
-        for rec in all_data.values():
-            ym = rec.get("data_ym")
-            if ym:
-                return ym
-    now = datetime.now(TW_TZ)
-    if now.month == 1:
-        return f"{now.year - 1}-12"
-    return f"{now.year}-{now.month - 1:02d}"
-
-
-def _get_json(target_url: str, retries: int = 2) -> list[dict]:
+def _get_json(target_url: str, routes, retries: int = 3) -> list[dict]:
     headers = {
         "User-Agent": UA,
         "Accept": "application/json, */*",
         "Accept-Language": "zh-TW,zh;q=0.9,en;q=0.8",
     }
     last_exc = None
-    for proxy in PROXIES:
+    for proxy in routes:
         url = _proxy_url(target_url, proxy)
         proxy_label = proxy or "direct"
         for attempt in range(retries):
@@ -121,9 +101,9 @@ def _get_json(target_url: str, retries: int = 2) -> list[dict]:
             except Exception as exc:
                 last_exc = exc
                 if attempt < retries - 1:
-                    time.sleep(2)
+                    time.sleep(5)
         print(f"  ✗ [{proxy_label}] {last_exc}", file=sys.stderr)
-    raise RuntimeError(f"All proxies failed for {target_url}. Last: {last_exc}")
+    raise RuntimeError(f"All routes failed for {target_url}. Last: {last_exc}")
 
 
 def _normalize_keys(record: dict) -> dict:
@@ -158,12 +138,9 @@ def _pick(rec: dict, variants: list[str]):
     return None
 
 
-def _parse_records(records: list[dict], label: str) -> dict[str, dict]:
+def _parse_records(records: list[dict]) -> dict[str, dict]:
     if not records:
         return {}
-    sample = _normalize_keys(records[0])
-    print(f"  [debug] {label} ALL keys: {list(sample.keys())}")
-
     result: dict[str, dict] = {}
     for raw in records:
         rec  = _normalize_keys(raw)
@@ -185,107 +162,127 @@ def _parse_records(records: list[dict], label: str) -> dict[str, dict]:
             "revenue_ytd":             ryt,
             "revenue_prev_year_ytd":   rpyt,
         }
-        if code == "9921":
-            print(f"  [debug] 9921 data_ym={ym} revenue_month={rm}")
-        if code in WATCH_CODES:
-            print(f"  [debug] FOUND watch code {code}: revenue_month={rm}")
     return result
 
 
-def fetch_twse() -> dict[str, dict]:
-    result = {}
-    for url in [TWSE_URL] + TWSE_URLS_EXTRA:
-        print(f"Fetching via proxy → {url}")
+def fetch_all() -> dict[str, dict]:
+    result: dict[str, dict] = {}
+    for url, routes in SOURCES:
+        print(f"Fetching {url}")
         try:
-            records = _get_json(url)
-            label = url.split("/")[-1]
-            parsed = _parse_records(records, label)
-            result.update(parsed)
+            for code, rec in _parse_records(_get_json(url, routes)).items():
+                if rec["revenue_month"] is not None and rec["data_ym"]:
+                    result.setdefault(code, rec)
         except Exception as exc:
-            print(f"  ✗ {url}: {exc}", file=sys.stderr)
-    missing = [c for c in WATCH_CODES if c not in result]
-    if missing:
-        print(f"  [debug] watch codes NOT in TWSE data: {missing}")
+            print(f"  ✗ {exc}", file=sys.stderr)
     return result
 
 
-def fetch_tpex() -> dict[str, dict]:
-    result = {}
-    for url in TPEX_URLS:
-        print(f"Fetching via proxy → {url}")
-        try:
-            records = _get_json(url)
-            if records:
-                label = url.split("/")[-1]
-                parsed = _parse_records(records, label)
-                result.update(parsed)
-        except Exception as exc:
-            print(f"  ✗ {url}: {exc}", file=sys.stderr)
-    missing = [c for c in WATCH_CODES if c not in result]
-    if missing:
-        print(f"  [debug] watch codes NOT in any TPEx endpoint: {missing}")
-    return result
+def load_json(path, default):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def save_json(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    os.replace(tmp, path)
+
+
+def make_entry(company, rec):
+    rm, rpm, rpy = rec["revenue_month"], rec["revenue_prev_month"], rec["revenue_prev_year_month"]
+    ryt, rpyt = rec["revenue_ytd"], rec["revenue_prev_year_ytd"]
+    return {
+        **company,
+        "report_month": rec["data_ym"],
+        "revenue_month": rm, "revenue_prev_month": rpm, "revenue_prev_year_month": rpy,
+        "revenue_ytd": ryt, "revenue_prev_year_ytd": rpyt,
+        "revenue_month_yoy": pct_change(rm, rpy),
+        "revenue_month_mom": pct_change(rm, rpm),
+        "revenue_ytd_yoy": pct_change(ryt, rpyt),
+    }
+
+
+def build(companies, fetched, old):
+    """Merge fresh records with the last good ones; never lose or go back a month."""
+    old_by = {c["code"]: c for c in old.get("companies", []) if c.get("revenue_month") is not None}
+    out = []
+    for company in companies:
+        code, rec, prev = company["code"], fetched.get(company["code"]), old_by.get(company["code"])
+        if rec and not (prev and prev["report_month"] > rec["data_ym"]):
+            out.append(make_entry(company, rec))
+        elif prev:
+            entry = {**prev, **company}
+            entry.pop("fetch_failed", None)
+            if not rec:
+                entry["fetch_failed"] = True
+            out.append(entry)
+        else:
+            out.append({**company, "error": "no_data"})
+    return out
+
+
+def write_history(entries):
+    by_month: dict[str, list] = {}
+    for e in entries:
+        if not e.get("error") and not e.get("fetch_failed"):
+            by_month.setdefault(e["report_month"], []).append(e)
+    for ym, rows in by_month.items():
+        path = os.path.join(HISTORY_DIR, f"{ym}.json")
+        saved = {c["code"]: c for c in load_json(path, {}).get("companies", [])}
+        saved.update({e["code"]: e for e in rows})
+        save_json(path, {"month": ym, "companies": [saved[k] for k in sorted(saved)]})
+
+
+def write_series():
+    """data/series.json: {code: {YYYY-MM: revenue in NT$ thousand}} for the chart."""
+    series: dict[str, dict] = {}
+    exact: dict[str, dict] = {}
+    for name in sorted(os.listdir(HISTORY_DIR)):
+        if not name.endswith(".json"):
+            continue
+        for c in load_json(os.path.join(HISTORY_DIR, name), {}).get("companies", []):
+            y, m = map(int, c["report_month"].split("-"))
+            prev = f"{y - 1}-12" if m == 1 else f"{y}-{m - 1:02d}"
+            s = series.setdefault(c["code"], {})
+            for ym, v in ((prev, c.get("revenue_prev_month")), (f"{y - 1}-{m:02d}", c.get("revenue_prev_year_month"))):
+                if v is not None:
+                    s[ym] = v
+            exact.setdefault(c["code"], {})[c["report_month"]] = c["revenue_month"]
+    for code, months in exact.items():
+        for ym, v in months.items():
+            series[code].setdefault(ym, v)   # later filings may restate a month; keep the restated figure
+    save_json(os.path.join(BASE, "..", "data", "series.json"),
+              {k: dict(sorted(v.items())) for k, v in sorted(series.items())})
 
 
 def main():
-    companies = load_companies()
-    print(f"Loaded {len(companies)} companies\n")
+    companies = load_json(COMPANIES_FILE, [])
+    old = load_json(OUTPUT_FILE, {})
+    fetched = fetch_all()
+    if not any(c["code"] in fetched for c in companies):
+        sys.exit("No company could be fetched; existing data left untouched.")
 
-    all_data: dict[str, dict] = {}
-    try:
-        all_data.update(fetch_twse())
-    except Exception as exc:
-        print(f"  ✗ TWSE failed: {exc}", file=sys.stderr)
-    print()
-    try:
-        all_data.update(fetch_tpex())
-    except Exception as exc:
-        print(f"  ✗ TPEx failed: {exc}", file=sys.stderr)
-    print()
+    entries = build(companies, fetched, old)
+    for e in entries:
+        if e.get("error") or e.get("fetch_failed"):
+            print(f"::warning::{e['code']} {e['name_zh']} 抓取失敗" + ("，沿用上次資料" if e.get("fetch_failed") else "，沒有資料"))
+        else:
+            print(f"  {e['code']} {e['name_zh']} {e['report_month']}: {e['revenue_month']:,.0f} 仟元  YoY={e['revenue_month_yoy']}%")
 
-    results = []
-    for company in companies:
-        code, market = company["code"], company["market"]
-        rec = all_data.get(code)
-
-        if rec is None:
-            print(f"  [WARN] No data: {code} {company['name_zh']}")
-            results.append({
-                "code": code, "name_zh": company["name_zh"],
-                "name_en": company["name_en"], "market": market,
-                "error": "no_data",
-            })
-            continue
-
-        rm, rpm, rpy = rec["revenue_month"], rec["revenue_prev_month"], rec["revenue_prev_year_month"]
-        ryt, rpyt    = rec["revenue_ytd"], rec["revenue_prev_year_ytd"]
-        entry = {
-            "code": code, "name_zh": company["name_zh"],
-            "name_en": company["name_en"], "market": market,
-            "report_month":            rec.get("data_ym"),
-            "revenue_month":           rm,
-            "revenue_prev_month":      rpm,
-            "revenue_prev_year_month": rpy,
-            "revenue_ytd":             ryt,
-            "revenue_prev_year_ytd":   rpyt,
-            "revenue_month_yoy": pct_change(rm,  rpy),
-            "revenue_month_mom": pct_change(rm,  rpm),
-            "revenue_ytd_yoy":   pct_change(ryt, rpyt),
-        }
-        results.append(entry)
-        print(f"  {code} {company['name_zh']}: 月營收={rm} 仟元  YoY={entry['revenue_month_yoy']}%")
-
-    now_tw = datetime.now(TW_TZ)
-    output = {
-        "updated_at":   now_tw.isoformat(),
-        "report_month": infer_report_month(all_data),
-        "companies":    results,
-    }
-
-    os.makedirs(os.path.dirname(OUTPUT_FILE), exist_ok=True)
-    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
-        json.dump(output, f, ensure_ascii=False, indent=2)
-    print(f"\n✓ Saved → {OUTPUT_FILE}  (report_month: {output['report_month']})")
+    save_json(OUTPUT_FILE, {
+        "updated_at": datetime.now(TW_TZ).isoformat(timespec="seconds"),
+        "report_month": max(e["report_month"] for e in entries if e.get("report_month")),
+        "companies": entries,
+    })
+    write_history(entries)
+    write_series()
 
 
 if __name__ == "__main__":

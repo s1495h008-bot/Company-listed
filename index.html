@@ -9,7 +9,7 @@
     --bg: #f8f9fa; --card: #fff; --border: #dee2e6;
     --hdr: #1a1a2e; --hdr-t: #e8e8f0;
     --accent: #4361ee; --accent-l: #eef0fd;
-    --pos: #2a9d4e; --neg: #d63031;
+    --pos: #1e7e3e; --neg: #c62828;
     --pos-bg: #eafaf1; --neg-bg: #fdf0f0;
     --muted: #636e72;
     --shadow: 0 2px 8px rgba(0,0,0,.08); --r: 8px;
@@ -72,7 +72,7 @@
   .en-name { font-weight: 400; font-size: .8rem; color: var(--muted); }
   .pct { font-weight: 600; }
   .pct.pos { color: var(--pos); } .pct.neg { color: var(--neg); } .pct.zero { color: var(--muted); }
-  .nd { color: #b2bec3; font-style: italic; }
+  .nd { color: #6b7780; font-style: italic; }
   .sec-title {
     font-size: .9rem; font-weight: 600; margin-bottom: 8px;
     display: flex; align-items: center; gap: 8px;
@@ -87,7 +87,7 @@
     border-radius: var(--r); padding: 10px 14px; margin-bottom: 14px; font-size: .82rem;
   }
   footer {
-    text-align: center; padding: 16px; font-size: .72rem; color: #b2bec3;
+    text-align: center; padding: 16px; font-size: .72rem; color: #6b7780;
     border-top: 1px solid var(--border);
   }
   .badge {
@@ -107,433 +107,222 @@
   #lang-en .en { display: inline; }
   body:not(#lang-en) .en { display: none; }
   body:not(#lang-en) .zh { display: inline; }
+  .stale { display: block; font-size: .7rem; font-weight: 600; color: #8a5a00; }
+  .grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 24px; margin-bottom: 24px; }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--r); padding: 16px; min-width: 0; }
+  .sec-title { flex-wrap: wrap; }
+  .sec-title h2 { font-size: .95rem; }
+  select { font: inherit; font-size: .82rem; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+  .legend { display: flex; gap: 16px; font-size: .75rem; color: var(--muted); margin: 4px 0 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+  #chart { position: relative; }
+  #chart svg { display: block; width: 100%; height: auto; }
+  #tip { position: absolute; pointer-events: none; background: var(--hdr); color: #fff; font-size: .75rem; padding: 6px 10px; border-radius: 6px; white-space: nowrap; display: none; }
+  .news-co { padding: 10px 0; border-top: 1px solid var(--border); }
+  .news-co:first-child { border-top: 0; padding-top: 0; }
+  .news-co h3 { font-size: .85rem; display: flex; justify-content: space-between; gap: 8px; }
+  .news-co ul { list-style: none; }
+  .news-co li { margin-top: 5px; font-size: .82rem; }
+  .news-co li a { color: #2d3436; text-decoration: none; }
+  .news-co li a:hover { text-decoration: underline; }
+  .news-co small { color: var(--muted); }
+  .mops-link { margin-left: 0; font-weight: 400; }
+  a.btn { color: inherit; text-decoration: none; }
+  button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 800px) {
+    .grid { grid-template-columns: minmax(0,1fr); }
+    .toolbar { position: static; padding: 12px 16px; } main { padding: 16px; } header { padding: 14px 16px; }
+    .sep { display: none; }
+  }
 </style>
 </head>
 <body id="lang-zh">
 <header>
-  <h1>
-    <span class="zh">自行車產業月營收報告</span>
-    <span class="en">Bicycle Industry Monthly Revenue</span>
-    <span class="sub" id="header-period"></span>
-  </h1>
-  <span id="update-info"><span class="zh">載入中…</span><span class="en">Loading…</span></span>
+  <h1><span class="zh">自行車產業月營收報告</span><span class="en">Bicycle Industry Monthly Revenue</span><span class="sub" id="header-period"></span></h1>
+  <span id="update-info"></span>
 </header>
 <div class="toolbar">
-  <label><span class="zh">語言</span><span class="en">Lang</span>：</label>
-  <button class="pill-btn active" id="btn-zh" onclick="setLang('zh')">繁中</button>
-  <button class="pill-btn"        id="btn-en" onclick="setLang('en')">English</button>
+  <button class="pill-btn active" data-view="core"><span class="zh">核心 5 家</span><span class="en">Core 5</span></button>
+  <button class="pill-btn" data-view="all"><span class="zh">全部 14 家</span><span class="en">All 14</span></button>
   <div class="sep"></div>
-  <label><span class="zh">顯示單位</span><span class="en">Unit</span>：</label>
-  <button class="pill-btn active" data-unit="m" onclick="setUnit('m')">
-    <span class="zh">百萬元</span><span class="en">Million NTD</span>
-  </button>
-  <button class="pill-btn" data-unit="k" onclick="setUnit('k')">
-    <span class="zh">仟元</span><span class="en">Thousand NTD</span>
-  </button>
-  <button class="pill-btn" data-unit="1" onclick="setUnit('1')">
-    <span class="zh">元</span><span class="en">NTD</span>
-  </button>
+  <button class="pill-btn active" data-unit="m"><span class="zh">百萬元</span><span class="en">NT$ million</span></button>
+  <button class="pill-btn" data-unit="k"><span class="zh">仟元</span><span class="en">NT$ thousand</span></button>
   <div class="sep"></div>
-  <button class="btn" id="copy-table-btn" onclick="copyTable()">
-    &#128203; <span class="zh">複製表格（Tab 分隔）</span><span class="en">Copy Table (TSV)</span>
-  </button>
+  <button class="pill-btn active" data-lang="zh">繁中</button>
+  <button class="pill-btn" data-lang="en">English</button>
+  <div class="sep"></div>
+  <button class="btn" id="copy-mail"><span class="zh">複製郵件表格</span><span class="en">Copy email table</span></button>
+  <button class="btn" id="copy-table"><span class="zh">複製到 Excel</span><span class="en">Copy for Excel</span></button>
+  <a class="btn" id="dl-xlsx" href="data/revenue_report.xlsx"><span class="zh">下載 Excel</span><span class="en">Download Excel</span></a>
 </div>
 <main>
-  <div id="error-area"></div>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th><span class="zh">代號</span><span class="en">Code</span></th>
-          <th><span class="zh">公司名稱</span><span class="en">Company</span></th>
-          <th>
-            <span class="zh">單月營收</span><span class="en">Monthly Rev.</span>
-            <span class="th-sub" id="th-unit1"></span>
-          </th>
-          <th><span class="zh">單月 YoY%</span><span class="en">Monthly YoY%</span></th>
-          <th><span class="zh">單月 MoM%</span><span class="en">Monthly MoM%</span></th>
-          <th>
-            <span class="zh">累計營收</span><span class="en">YTD Revenue</span>
-            <span class="th-sub" id="th-unit2"></span>
-          </th>
-          <th><span class="zh">累計 YoY%</span><span class="en">YTD YoY%</span></th>
-        </tr>
-      </thead>
-      <tbody id="table-body">
-        <tr><td colspan="7" style="text-align:center;padding:28px;color:#b2bec3">
-          <span class="zh">載入中…</span><span class="en">Loading…</span>
-        </td></tr>
-      </tbody>
-    </table>
+  <div id="error-area" role="status"></div>
+  <div class="table-wrap"><table>
+    <thead><tr>
+      <th><span class="zh">代號</span><span class="en">Code</span></th><th><span class="zh">公司名稱</span><span class="en">Company</span></th>
+      <th><span class="zh">單月營收</span><span class="en">Monthly rev.</span><span class="th-sub unit"></span></th>
+      <th><span class="zh">單月 YoY</span><span class="en">YoY</span></th><th><span class="zh">單月 MoM</span><span class="en">MoM</span></th>
+      <th><span class="zh">累計營收</span><span class="en">YTD rev.</span><span class="th-sub unit"></span></th>
+      <th><span class="zh">累計 YoY</span><span class="en">YTD YoY</span></th>
+    </tr></thead>
+    <tbody id="table-body"></tbody>
+  </table></div>
+  <div class="grid">
+    <section class="panel">
+      <div class="sec-title"><h2><span class="zh">今年和去年同月比較</span><span class="en">This year vs last year</span></h2><select id="chart-co" aria-label="Company"></select></div>
+      <div class="legend" id="legend"></div>
+      <div id="chart"><div id="plot"></div><div id="tip"></div></div>
+    </section>
+    <section class="panel">
+      <div class="sec-title"><h2><span class="zh">營收新聞</span><span class="en">Revenue news</span></h2></div>
+      <div id="news"></div>
+    </section>
   </div>
-  <div class="sec-title">
-    <span class="zh">英文摘要</span><span class="en">English Summary</span>
-    <button class="btn" id="copy-summary-btn" onclick="copySummary()">
-      &#128203; <span class="zh">複製摘要</span><span class="en">Copy Summary</span>
-    </button>
-  </div>
-  <div id="summary-box"><span class="zh">載入中…</span><span class="en">Loading…</span></div>
+  <div class="sec-title"><h2><span class="zh">英文摘要（只有數字）</span><span class="en">English summary (figures only)</span></h2>
+    <button class="btn" id="copy-summary"><span class="zh">複製摘要</span><span class="en">Copy summary</span></button></div>
+  <div id="summary-box"></div>
 </main>
-<footer>
-  <span class="zh">資料來源：台灣證券交易所 OpenAPI (t187ap05_L) / 櫃買中心 OpenAPI (t187ap05_O)　｜　瀏覽器即時載入・單位：仟元</span>
-  <span class="en">Source: TWSE OpenAPI (t187ap05_L) / TPEx OpenAPI (t187ap05_O) &nbsp;|&nbsp; Live browser fetch &nbsp;|&nbsp; Unit: thousands NTD</span>
-</footer>
+<footer><span class="zh">資料來源：臺灣證券交易所、櫃買中心 OpenAPI。新聞標題來自 Google 新聞搜尋。</span><span class="en">Source: TWSE and TPEx OpenAPI. Headlines from Google News search.</span></footer>
 <script>
-let DATA = null;
-let UNIT = 'm';
-let LANG = 'zh';
-let COMPANIES = [];
 
-async function loadCompanies() {
-  const r = await fetch('companies.json');
-  COMPANIES = await r.json();
-}
-
-const UNIT_LABEL = {
-  m: { zh: '百萬元', en: 'M NTD' },
-  k: { zh: '仟元',  en: 'K NTD' },
-  '1': { zh: '元',  en: 'NTD'   },
-};
-
-function unitLabel() { return UNIT_LABEL[UNIT][LANG]; }
-
-function fromK(v, unit) {
-  if (v == null) return null;
-  if (unit === 'm') return v / 1000;
-  if (unit === 'k') return v;
-  return v * 1000;
-}
-
-function safeNum(s) {
-  if (s == null) return null;
-  const n = parseFloat(String(s).replace(/,/g, ''));
-  return isNaN(n) ? null : n;
-}
-
-function pctChange(cur, base) {
-  if (cur == null || base == null || base === 0) return null;
-  return Math.round((cur - base) / Math.abs(base) * 10000) / 100;
-}
-
-function fmtNum(v_k, unit) {
-  if (v_k == null) return `<span class="nd">—</span>`;
-  const v = fromK(v_k, unit);
-  if (unit === 'm')
-    return v.toLocaleString('zh-TW', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  return Math.round(v).toLocaleString('zh-TW');
-}
-
-function fmtNumPlain(v_k, unit) {
-  if (v_k == null) return '';
-  const v = fromK(v_k, unit);
-  return unit === 'm' ? v.toFixed(1) : String(Math.round(v));
-}
-
-function fmtPct(pct) {
-  if (pct == null) return { html: `<span class="nd">—</span>`, plain: '' };
-  const sign = pct >= 0 ? '+' : '';
-  const cls  = pct > 0.05 ? 'pos' : pct < -0.05 ? 'neg' : 'zero';
-  const txt  = `${sign}${pct.toFixed(1)}%`;
-  return { html: `<span class="pct ${cls}">${txt}</span>`, plain: txt };
-}
-
-function dataMonthLabel(reportMonth) {
-  if (!reportMonth) return '';
-  const [y, m] = reportMonth.split('-');
-  const mi = parseInt(m, 10);
-  return LANG === 'zh' ? `${y}年${mi}月` : `${MN[mi] || m} ${y}`;
-}
-
-function revenueUrl(code) {
-  return `https://tw.stock.yahoo.com/quote/${code}/revenue`;
-}
+let DATA, NEWS = {}, SERIES = {}, UNIT = 'm', LANG = 'zh', VIEW = 'core';
+const $ = id => document.getElementById(id);
+const t = (zh, en) => LANG === 'zh' ? zh : en;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const MN = ['','January','February','March','April','May','June','July','August','September','October','November','December'];
+const ORD = ['','','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'];
+const monthNo = ym => +ym.split('-')[1];
+const monthLabel = ym => t(`${ym.split('-')[0]}年${monthNo(ym)}月`, `${MN[monthNo(ym)].slice(0,3)} ${ym.split('-')[0]}`);
+const num = v => v == null ? '—' : (UNIT === 'm' ? v / 1000 : v).toLocaleString('en-US', UNIT === 'm' ? { minimumFractionDigits: 1, maximumFractionDigits: 1 } : { maximumFractionDigits: 0 });
+const fix = (p, d = 1) => (Math.sign(p) * Math.round(Math.abs(p) * 10 ** d + 1e-6) / 10 ** d).toFixed(d);
+const pct = (p, d = 1) => p == null ? '—' : `${p > 0 ? '+' : ''}${fix(p, d)}%`;
+const pctCell = p => `<span class="pct ${p > 0 ? 'pos' : p < 0 ? 'neg' : 'zero'}">${pct(p)}</span>`;
+const mil = v => Math.round(v / 1000).toLocaleString('en-US');
+const name = c => t(c.name_zh, c.name_en);
+const rows = () => DATA.companies.filter(c => VIEW === 'all' || c.core);
 
 function renderTable() {
-  if (!DATA) return;
-  const lbl = unitLabel();
-  document.getElementById('th-unit1').textContent = lbl;
-  document.getElementById('th-unit2').textContent = lbl;
-  const tbody = document.getElementById('table-body');
-  tbody.innerHTML = '';
-  const monthLbl = dataMonthLabel(DATA.report_month);
-  for (const c of DATA.companies) {
-    const tr = document.createElement('tr');
-    const monthTag = monthLbl ? `<span class="data-month">${monthLbl}</span>` : '';
-    if (c.error) {
-      const isOtc = c.market === 'otc';
-      const yahooLink = `<a class="mops-link" href="${revenueUrl(c.code)}" target="_blank" rel="noopener">` +
-        `<span class="zh">Yahoo 股市查詢 ↗</span><span class="en">View Revenue ↗</span></a>`;
-      const noDataCell = isOtc
-        ? `<td colspan="4" class="nd"><span class="zh">無資料（上櫃）</span><span class="en">No data (OTC)</span> ${yahooLink}</td><td></td>`
-        : `<td class="nd">—</td><td class="nd">—</td><td class="nd">—</td><td class="nd">—</td><td class="nd">—</td>`;
-      tr.innerHTML = `<td>${c.code}</td>
-        <td>${c.name_zh} <span class="en-name en">${c.name_en}</span></td>
-        ${noDataCell}`;
-    } else {
-      tr.innerHTML = `
-        <td>${c.code}</td>
-        <td>${c.name_zh} <span class="en-name en">${c.name_en}</span>${monthTag}</td>
-        <td>${fmtNum(c.revenue_month, UNIT)}</td>
-        <td>${fmtPct(c.revenue_month_yoy).html}</td>
-        <td>${fmtPct(c.revenue_month_mom).html}</td>
-        <td>${fmtNum(c.revenue_ytd, UNIT)}</td>
-        <td>${fmtPct(c.revenue_ytd_yoy).html}</td>`;
-    }
-    tbody.appendChild(tr);
-  }
+  document.querySelectorAll('.unit').forEach(e => e.textContent = UNIT === 'm' ? t('百萬元', 'NT$ million') : t('仟元', 'NT$ thousand'));
+  $('table-body').innerHTML = rows().map(c => {
+    if (c.error) return `<tr><td>${c.code}</td><td>${esc(name(c))}</td><td colspan="5" class="nd">${t('無資料', 'No data')} <a class="mops-link" target="_blank" rel="noopener" href="https://tw.stock.yahoo.com/quote/${c.code}/revenue">Yahoo ↗</a></td></tr>`;
+    const late = c.fetch_failed ? t('抓取失敗，沿用上次資料', 'Fetch failed, last saved figures')
+      : c.report_month < DATA.report_month ? t('尚未更新到最新月份', 'Latest month not in yet') : '';
+    return `<tr><td>${c.code}</td><td>${esc(name(c))}<span class="data-month">${monthLabel(c.report_month)}</span>${late ? `<span class="stale">⚠ ${late}</span>` : ''}</td>
+      <td>${num(c.revenue_month)}</td><td>${pctCell(c.revenue_month_yoy)}</td><td>${pctCell(c.revenue_month_mom)}</td>
+      <td>${num(c.revenue_ytd)}</td><td>${pctCell(c.revenue_ytd_yoy)}</td></tr>`;
+  }).join('');
 }
 
-const MN = ['','January','February','March','April','May','June',
-            'July','August','September','October','November','December'];
-const ORD = ['','One','Two','Three','Four','Five','Six',
-             'Seven','Eight','Nine','Ten','Eleven','Twelve'];
-
-function pctWord(p) {
-  if (p == null) return null;
-  return `${p >= 0 ? 'up' : 'down'} ${Math.round(Math.abs(p))}%`;
+const change = p => p == null ? '' : Math.abs(p) < 0.05 ? ', flat YoY' : `, ${p > 0 ? 'up' : 'down'} ${fix(Math.abs(p))}% YoY`;
+function sentence(c) {
+  if (c.error) return 'Data not available.';
+  const m = monthNo(c.report_month);
+  let s = `${MN[m]} revenue was NT$${mil(c.revenue_month)} million${change(c.revenue_month_yoy)}.`;
+  if (m > 1 && c.revenue_ytd != null) s += ` ${ORD[m]}-month revenue reached NT$${mil(c.revenue_ytd)} million${change(c.revenue_ytd_yoy)}.`;
+  return s;
 }
+const summary = () => rows().map(c => `${c.name_en}: ${sentence(c)}`).join('\n');
 
-function buildSummary() {
-  if (!DATA || !DATA.report_month) return '';
-  const month = parseInt(DATA.report_month.split('-')[1], 10);
-  const mn  = MN[month]  || '';
-  const ord = ORD[month] || String(month);
-  return DATA.companies.map(c => {
-    if (c.error || c.revenue_month == null)
-      return `${c.name_en}: Data not available.`;
-    const rm  = (c.revenue_month / 1000).toFixed(0);
-    const ytd = c.revenue_ytd ? (c.revenue_ytd / 1000).toFixed(0) : null;
-    const yoy  = pctWord(c.revenue_month_yoy);
-    const cytd = pctWord(c.revenue_ytd_yoy);
-    const period = month === 1 ? 'One-month' : `${ord}-month`;
-    return (
-      `${c.name_en}: ${mn} revenue totaled NT$${Number(rm).toLocaleString('en-US')} million` +
-      (yoy  ? `, ${yoy} YoY`  : '') + '. ' +
-      (ytd ? `${period} revenue reached NT$${Number(ytd).toLocaleString('en-US')} million` +
-      (cytd ? `, ${cytd} YoY` : '') + '.' : '')
-    );
-  }).join('\n');
-}
-
-function copyTable() {
-  if (!DATA) return;
-  const ul = unitLabel();
-  const zh = LANG === 'zh';
-  const hdr = [
-    zh ? '代號' : 'Code',
-    zh ? '公司名稱' : 'Company',
-    `${zh ? '單月營收' : 'Monthly Rev.'}(${ul})`,
-    zh ? '單月YoY%' : 'Monthly YoY%',
-    zh ? '單月MoM%' : 'Monthly MoM%',
-    `${zh ? '累計營收' : 'YTD Rev.'}(${ul})`,
-    zh ? '累計YoY%' : 'YTD YoY%',
-  ];
-  const rows = [hdr, ...DATA.companies.map(c =>
-    c.error
-      ? [c.code, `${c.name_zh} ${c.name_en}`, '', '', '', '', '']
-      : [c.code, `${c.name_zh} ${c.name_en}`,
-         fmtNumPlain(c.revenue_month, UNIT), fmtPct(c.revenue_month_yoy).plain,
-         fmtPct(c.revenue_month_mom).plain,
-         fmtNumPlain(c.revenue_ytd, UNIT), fmtPct(c.revenue_ytd_yoy).plain]
-  )];
-  doClip(rows.map(r => r.join('\t')).join('\n'), 'copy-table-btn');
-}
-
-function copySummary() { doClip(buildSummary(), 'copy-summary-btn'); }
-
-function doClip(text, btnId) {
-  navigator.clipboard.writeText(text).then(() => {
-    const btn  = document.getElementById(btnId);
-    const orig = btn.innerHTML;
-    btn.classList.add('copied');
-    btn.textContent = LANG === 'zh' ? '✓ 已複製' : '✓ Copied';
-    setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = orig; }, 2000);
+function renderChart() {
+  const list = rows(), sel = $('chart-co'), keep = sel.value;
+  sel.innerHTML = list.map(c => `<option value="${c.code}">${esc(name(c))}</option>`).join('');
+  if (list.some(c => c.code === keep)) sel.value = keep;
+  const s = SERIES[sel.value] || {}, y = +DATA.report_month.split('-')[0];
+  const A = '#4361ee', B = '#b4bccb', W = 560, H = 270, L = 46, R = 6, T = 22, BT = 26;
+  $('legend').innerHTML = `<span><i style="background:${B}"></i>${y - 1}</span><span><i style="background:${A}"></i>${y}</span><span>${t('百萬元', 'NT$ million')}</span>`;
+  const get = (yy, m) => { const v = s[`${yy}-${String(m).padStart(2, '0')}`]; return v == null ? null : v / 1000; };
+  const months = [...Array(12)].map((_, i) => i + 1).filter(m => get(y, m) != null || get(y - 1, m) != null);
+  if (!months.length) { $('plot').innerHTML = `<p class="nd">${t('還沒有歷史資料', 'No history yet')}</p>`; return; }
+  const max = Math.max(...months.flatMap(m => [get(y, m) || 0, get(y - 1, m) || 0]));
+  const raw = max / 4, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map(k => k * mag).find(k => k >= raw);
+  const top = Math.ceil(max / step) * step, Y = v => T + (H - T - BT) * (1 - v / top), slot = (W - L - R) / months.length, bw = Math.min(20, slot / 2 - 5);
+  const bar = (x, v, f) => { if (v == null) return ''; const h = Y(0) - Y(v), r = Math.min(4, h); return `<path fill="${f}" d="M${x},${Y(0)}v${-(h - r)}q0,${-r} ${r},${-r}h${bw - 2 * r}q${r},0 ${r},${r}v${h - r}z"/>`; };
+  let g = '';
+  for (let v = 0; v <= top + 1e-9; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e6e9ee"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${v.toLocaleString('en-US')}</text>`;
+  months.forEach((m, i) => {
+    const cx = L + slot * (i + .5), cur = get(y, m);
+    g += bar(cx - bw - 1, get(y - 1, m), B) + bar(cx + 1, cur, A) + `<text x="${cx}" y="${H - 8}" text-anchor="middle">${t(m + '月', MN[m].slice(0, 3))}</text>`;
+    if (y + '-' + String(m).padStart(2, '0') === DATA.report_month && cur != null) g += `<text x="${cx + 1 + bw / 2}" y="${Y(cur) - 6}" text-anchor="middle" fill="#2d3436" font-weight="600">${Math.round(cur).toLocaleString('en-US')}</text>`;
+    g += `<rect data-m="${m}" x="${L + slot * i}" y="${T}" width="${slot}" height="${H - T}" fill="transparent"/>`;
   });
-}
-
-function setLang(l) {
-  LANG = l;
-  document.body.id = l === 'en' ? 'lang-en' : 'lang-zh';
-  document.getElementById('btn-zh').classList.toggle('active', l === 'zh');
-  document.getElementById('btn-en').classList.toggle('active', l === 'en');
-  renderTable();
-  updateHeader();
-}
-
-function setUnit(u) {
-  UNIT = u;
-  document.querySelectorAll('[data-unit]').forEach(b =>
-    b.classList.toggle('active', b.dataset.unit === u));
-  renderTable();
-}
-
-function updateHeader() {
-  if (!DATA?.report_month) return;
-  const [y, m] = DATA.report_month.split('-');
-  const mi = parseInt(m, 10);
-  document.getElementById('header-period').textContent =
-    LANG === 'zh' ? `${y} 年 ${mi} 月` : `${MN[mi]} ${y}`;
-}
-
-function setUpdateInfo(text, badgeClass, badgeText) {
-  document.getElementById('update-info').innerHTML =
-    `${text} <span class="badge ${badgeClass}">${badgeText}</span>`;
-}
-
-function inferReportMonth() {
-  const now = new Date(Date.now() + 8 * 3600 * 1000);
-  const y = now.getUTCFullYear();
-  const m = now.getUTCMonth() + 1;
-  const prevM = m === 1 ? 12 : m - 1;
-  const prevY = m === 1 ? y - 1 : y;
-  return `${prevY}-${String(prevM).padStart(2, '0')}`;
-}
-
-const TWSE_DIRECT = 'https://openapi.twse.com.tw/v1/opendata/t187ap05_L';
-const TPEX_DIRECT = 'https://www.tpex.org.tw/openapi/v1/t187ap05_O';
-
-function proxyUrls(target) {
-  const enc = encodeURIComponent(target);
-  return [
-    target,
-    `https://corsproxy.io/?url=${enc}`,
-    `https://api.allorigins.win/raw?url=${enc}`,
-  ];
-}
-
-const FIELD_VARIANTS = {
-  month:    ['營業收入_當月營收','當月營收','Revenue'],
-  prev_m:   ['營業收入_上月營收','上月營收','PreviousRevenue'],
-  prev_y:   ['營業收入_去年當月營收','去年當月營收','LastYearRevenue'],
-  ytd:      ['累計營業收入_當月累計營收','累計營業收入_當月累計','累計營業收入_本年累計',
-             '當月累計營收','當月累積營收','AccumulatedRevenue'],
-  prev_ytd: ['累計營業收入_去年累計營收','累計營業收入_去年累計','累計營業收入_去年同期',
-             '去年累計營收','去年累積營收','LastYearAccumulatedRevenue'],
-};
-
-function pickField(rec, variants) {
-  for (const k of variants) if (k in rec) return rec[k];
-  return undefined;
-}
-
-function normalizeRec(raw) {
-  const rec = {};
-  for (const [k, v] of Object.entries(raw)) rec[k.trim()] = v;
-  return rec;
-}
-
-function parseApiRecords(records) {
-  const map = {};
-  for (const raw of records) {
-    const rec  = normalizeRec(raw);
-    const code = (rec['公司代號'] || rec['CompanyID'] || '').trim();
-    if (!code) continue;
-    const rm  = safeNum(pickField(rec, FIELD_VARIANTS.month));
-    const rpm = safeNum(pickField(rec, FIELD_VARIANTS.prev_m));
-    const rpy = safeNum(pickField(rec, FIELD_VARIANTS.prev_y));
-    const ryt = safeNum(pickField(rec, FIELD_VARIANTS.ytd));
-    const rpyt = safeNum(pickField(rec, FIELD_VARIANTS.prev_ytd));
-    map[code] = {
-      revenue_month:           rm,
-      revenue_prev_month:      rpm,
-      revenue_prev_year_month: rpy,
-      revenue_ytd:             ryt,
-      revenue_prev_year_ytd:   rpyt,
-      revenue_month_yoy: pctChange(rm,  rpy),
-      revenue_month_mom: pctChange(rm,  rpm),
-      revenue_ytd_yoy:   pctChange(ryt, rpyt),
-    };
-  }
-  return map;
-}
-
-async function fetchJsonViaProxy(target) {
-  let lastErr;
-  for (const url of proxyUrls(target)) {
-    try {
-      const r = await fetch(url, { headers: { Accept: 'application/json' } });
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const data = await r.json();
-      const raw = Array.isArray(data) ? data
-                : Array.isArray(data.data) ? data.data
-                : typeof data.contents === 'string' ? JSON.parse(data.contents)
-                : [];
-      if (raw.length) return raw;
-    } catch (e) { lastErr = e; }
-  }
-  throw lastErr || new Error(`No data from ${target}`);
-}
-
-async function fetchLiveData() {
-  const allMap = {};
-  const twseRecs = await fetchJsonViaProxy(TWSE_DIRECT);
-  Object.assign(allMap, parseApiRecords(twseRecs));
-  try {
-    const tpexRecs = await fetchJsonViaProxy(TPEX_DIRECT);
-    Object.assign(allMap, parseApiRecords(tpexRecs));
-  } catch (_) {}
-  const companies = COMPANIES.map(co => {
-    const rec = allMap[co.code];
-    if (!rec) return { ...co, error: 'no_data' };
-    return { code: co.code, name_zh: co.name_zh, name_en: co.name_en, market: co.market, ...rec };
-  });
-  return {
-    updated_at:   new Date().toISOString(),
-    report_month: inferReportMonth(),
-    companies,
-    _source: 'live',
+  $('plot').innerHTML = `<svg viewBox="0 0 ${W} ${H}" font-size="11" fill="#636e72" role="img" aria-label="${esc(sel.selectedOptions[0].text)} ${y - 1} / ${y}">${g}</svg>`;
+  const tip = $('tip'), svg = $('plot').firstChild;
+  svg.onpointermove = svg.onpointerdown = e => {
+    const m = +e.target.dataset?.m; if (!m) { tip.style.display = 'none'; return; }
+    const a = get(y, m), b = get(y - 1, m), f = v => v == null ? '—' : v.toLocaleString('en-US', { maximumFractionDigits: 1 });
+    tip.innerHTML = `${t(m + '月', MN[m])}<br>${y}: ${f(a)}<br>${y - 1}: ${f(b)}${a != null && b ? `<br>YoY ${pct((a - b) / b * 100)}` : ''}`;
+    tip.style.display = 'block';
+    const box = $('chart').getBoundingClientRect();
+    tip.style.left = Math.max(0, Math.min(e.clientX - box.left + 12, box.width - tip.offsetWidth)) + 'px';
+    tip.style.top = Math.max(0, e.clientY - box.top - tip.offsetHeight - 8) + 'px';
   };
+  svg.onpointerleave = () => tip.style.display = 'none';
 }
 
-async function load() {
-  await loadCompanies();
-  try {
-    DATA = await fetchLiveData();
-    const hasData = DATA.companies.some(c => !c.error && c.revenue_month != null);
-    if (!hasData) throw new Error('Live API returned no revenue values');
-    const now = new Date();
-    const twFmt = new Intl.DateTimeFormat('zh-TW', {
-      timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit'
-    });
-    setUpdateInfo(`${twFmt.format(now)} (Taipei)`, 'badge-live', LANG === 'zh' ? '即時' : 'Live');
-    updateHeader();
-    renderTable();
-    document.getElementById('summary-box').textContent = buildSummary();
-    return;
-  } catch (liveErr) {
-    console.warn('Live API failed, falling back to cached JSON:', liveErr.message);
-  }
-  try {
-    const r = await fetch('data/revenue.json?_=' + Date.now());
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    DATA = await r.json();
-    if (!DATA.report_month) throw new Error('Cached data is empty');
-    const dt = DATA.updated_at ? new Date(DATA.updated_at) : null;
-    const twFmt = new Intl.DateTimeFormat('zh-TW', {
-      timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit'
-    });
-    const timeStr = dt ? twFmt.format(dt) : '—';
-    setUpdateInfo(`${timeStr} (Taipei)`, 'badge-cached', LANG === 'zh' ? '快取資料' : 'Cached');
-    document.getElementById('error-area').innerHTML =
-      `<div class="err">⚠ <span class="zh">即時 API 無法連線，顯示快取資料</span>` +
-      `<span class="en">Live API unavailable — showing cached data</span></div>`;
-    updateHeader();
-    renderTable();
-    document.getElementById('summary-box').textContent = buildSummary();
-  } catch (cacheErr) {
-    setUpdateInfo('—', 'badge-err', 'Error');
-    document.getElementById('error-area').innerHTML =
-      `<div class="err">⚠ <span class="zh">無法載入資料（即時 API 與快取均失敗）</span>` +
-      `<span class="en">Cannot load data — live API and cache both failed</span></div>`;
-    document.getElementById('table-body').innerHTML =
-      `<tr><td colspan="7" style="text-align:center;padding:28px;color:#b2bec3">No data</td></tr>`;
-    document.getElementById('summary-box').textContent = '(No data)';
-  }
+function renderNews() {
+  const m = monthNo(DATA.report_month), ok = NEWS.month === DATA.report_month;
+  $('news').innerHTML = DATA.companies.filter(c => c.core).map(c => {
+    const list = (ok && NEWS.items[c.code] || []).filter(n => /^https:\/\//.test(n.url));
+    const q = encodeURIComponent(`${c.name_zh} ${m}月營收`);
+    return `<div class="news-co"><h3>${esc(name(c))}<a class="mops-link" target="_blank" rel="noopener" href="https://news.google.com/search?q=${q}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant">${t(`搜尋 ${m} 月營收`, 'Search news')} ↗</a></h3>` +
+      (list.length ? `<ul>${list.slice(0, 3).map(n => `<li><a target="_blank" rel="noopener" href="${esc(n.url)}">${esc(n.title)}</a> <small>${esc(n.source)} ${esc(n.date.slice(5).replace('-', '/'))}</small></li>`).join('')}</ul>` : `<small>${t('還沒有找到新聞', 'No headlines found yet')}</small>`) + '</div>';
+  }).join('');
 }
 
-load();
+function render() {
+  document.body.id = 'lang-' + LANG;
+  document.documentElement.lang = LANG === 'zh' ? 'zh-Hant' : 'en';
+  for (const [k, v] of [['view', VIEW], ['unit', UNIT], ['lang', LANG]])
+    document.querySelectorAll(`[data-${k}]`).forEach(b => { const on = b.dataset[k] === v; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+  if (!DATA) return;
+  $('header-period').textContent = monthLabel(DATA.report_month);
+  const when = new Date(DATA.updated_at);
+  $('update-info').textContent = t('更新時間 ', 'Updated ') + new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(when);
+  $('error-area').innerHTML = Date.now() - when > 3 * 864e5 ? `<div class="err">⚠ ${t('已超過 3 天沒有自動更新，請檢查 GitHub Actions。', 'No automatic update for over 3 days. Please check GitHub Actions.')}</div>` : '';
+  $('dl-xlsx').download = `Taiwan bicycle revenue ${DATA.report_month}.xlsx`;
+  renderTable(); renderChart(); renderNews();
+  $('summary-box').textContent = summary();
+}
+
+function tsv() {
+  const u = UNIT === 'm' ? 'NT$ million' : 'NT$ thousand', n = v => v == null ? '' : UNIT === 'm' ? (v / 1000).toFixed(1) : Math.round(v), p = v => v == null ? '' : v.toFixed(2) + '%';
+  return [['Code', 'Company', 'Month', `Revenue (${u})`, 'YoY', 'MoM', `YTD (${u})`, 'YTD YoY'],
+    ...rows().map(c => c.error ? [c.code, c.name_en] : [c.code, c.name_en, c.report_month, n(c.revenue_month), p(c.revenue_month_yoy), p(c.revenue_month_mom), n(c.revenue_ytd), p(c.revenue_ytd_yoy)])].map(r => r.join('\t')).join('\n');
+}
+function mailTable() {
+  const td = 'border:1px solid #999;padding:4px 8px;font:10pt Calibri,Arial,sans-serif;vertical-align:top;', mon = MN[monthNo(DATA.report_month)].slice(0, 3);
+  const head = ['Company', `${mon} (NT$ million)`, 'YoY', 'YTD (NT$ million)', 'YTD YoY', 'Summary'];
+  const body = rows().map(c => c.error ? [`${c.name_en} (${c.code})`, '-', '-', '-', '-', 'Data not available.']
+    : [`${c.name_en} (${c.code})`, mil(c.revenue_month) + (c.report_month < DATA.report_month ? ` (${MN[monthNo(c.report_month)].slice(0, 3)})` : ''), pct(c.revenue_month_yoy, 2), mil(c.revenue_ytd), pct(c.revenue_ytd_yoy, 2), sentence(c)]);
+  const line = (r, tag, x) => `<tr>${r.map((v, i) => `<${tag} style="${td}${x}text-align:${i > 0 && i < 5 ? 'right' : 'left'}">${esc(v)}</${tag}>`).join('')}</tr>`;
+  return { html: `<table style="border-collapse:collapse">${line(head, 'th', 'background:#e8ecf4;')}${body.map(r => line(r, 'td', '')).join('')}</table>`, text: [head, ...body].map(r => r.join('\t')).join('\n') };
+}
+async function copy(btn, text, html) {
+  const orig = btn.innerHTML; let ok = true;
+  try {
+    if (html && window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })]);
+    else await navigator.clipboard.writeText(text);
+  } catch { ok = false; }
+  btn.textContent = ok ? t('✓ 已複製', '✓ Copied') : t('無法複製', 'Copy failed'); btn.classList.toggle('copied', ok);
+  setTimeout(() => { btn.innerHTML = orig; btn.classList.remove('copied'); }, 1800);
+}
+document.querySelector('.toolbar').addEventListener('click', e => {
+  const b = e.target.closest('.pill-btn'); if (!b) return;
+  if (b.dataset.view) VIEW = b.dataset.view; if (b.dataset.unit) UNIT = b.dataset.unit; if (b.dataset.lang) LANG = b.dataset.lang;
+  render();
+});
+$('chart-co').onchange = renderChart;
+$('copy-table').onclick = e => copy(e.currentTarget, tsv());
+$('copy-summary').onclick = e => copy(e.currentTarget, summary());
+$('copy-mail').onclick = e => { const m = mailTable(); copy(e.currentTarget, m.text, m.html); };
+
+(async () => {
+  const get = async p => { const r = await fetch(`${p}?_=${Date.now()}`); if (!r.ok) throw new Error(`${p} ${r.status}`); return r.json(); };
+  try {
+    [DATA, SERIES, NEWS] = await Promise.all([get('data/revenue.json'), get('data/series.json').catch(() => ({})), get('data/news.json').catch(() => ({}))]);
+    render();
+  } catch (e) { console.error(e); $('error-area').innerHTML = '<div class="err">⚠ 無法載入資料，請重新整理。Cannot load data. Please refresh.</div>'; }
+})();
 </script>
 </body>
 </html>
