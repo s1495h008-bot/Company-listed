@@ -45,6 +45,8 @@ def parse(xml, name, month, start):
         # 「巨大」也是普通形容詞，標題要另外出現營收或自行車才算
         if name == "巨大" and not re.search("營收|自行車|捷安特", title):
             continue
+        if re.search("爆料同學會|討論牆", title + source):
+            continue
         seen.add(key)
         rank = 0 if re.search(rf"(?<!\d){month}月", title) else 1
         items.append((rank, -when.timestamp(), {"title": title, "source": source,

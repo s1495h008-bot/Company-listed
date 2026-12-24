@@ -194,7 +194,8 @@ const ORD = ['','','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten
 const monthNo = ym => +ym.split('-')[1];
 const monthLabel = ym => t(`${ym.split('-')[0]}年${monthNo(ym)}月`, `${MN[monthNo(ym)].slice(0,3)} ${ym.split('-')[0]}`);
 const num = v => v == null ? '—' : (UNIT === 'm' ? v / 1000 : v).toLocaleString('en-US', UNIT === 'm' ? { minimumFractionDigits: 1, maximumFractionDigits: 1 } : { maximumFractionDigits: 0 });
-const pct = (p, d = 1) => p == null ? '—' : `${p > 0 ? '+' : ''}${p.toFixed(d)}%`;
+const fix = (p, d = 1) => (Math.sign(p) * Math.round(Math.abs(p) * 10 ** d + 1e-6) / 10 ** d).toFixed(d);
+const pct = (p, d = 1) => p == null ? '—' : `${p > 0 ? '+' : ''}${fix(p, d)}%`;
 const pctCell = p => `<span class="pct ${p > 0 ? 'pos' : p < 0 ? 'neg' : 'zero'}">${pct(p)}</span>`;
 const mil = v => Math.round(v / 1000).toLocaleString('en-US');
 const name = c => t(c.name_zh, c.name_en);
@@ -212,7 +213,7 @@ function renderTable() {
   }).join('');
 }
 
-const change = p => p == null ? '' : Math.abs(p) < 0.05 ? ', flat YoY' : `, ${p > 0 ? 'up' : 'down'} ${Math.abs(p).toFixed(1)}% YoY`;
+const change = p => p == null ? '' : Math.abs(p) < 0.05 ? ', flat YoY' : `, ${p > 0 ? 'up' : 'down'} ${fix(Math.abs(p))}% YoY`;
 function sentence(c) {
   if (c.error) return 'Data not available.';
   const m = monthNo(c.report_month);
