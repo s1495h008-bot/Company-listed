@@ -15,7 +15,8 @@
       "revenue_prev_year_ytd": 56671348.0,
       "revenue_month_yoy": 2.36,
       "revenue_month_mom": -8.58,
-      "revenue_ytd_yoy": -4.04
+      "revenue_ytd_yoy": -4.04,
+      "core": true
     },
     {
       "code": "9914",
@@ -30,13 +31,15 @@
       "revenue_prev_year_ytd": 25138292.0,
       "revenue_month_yoy": -18.03,
       "revenue_month_mom": 1.52,
-      "revenue_ytd_yoy": -15.84
+      "revenue_ytd_yoy": -15.84,
+      "core": true
     },
     {
       "code": "8933",
       "name_zh": "愛地雅",
       "name_en": "Ideal",
       "market": "otc",
+      "core": true,
       "error": "no_data"
     },
     {
@@ -44,22 +47,8 @@
       "name_zh": "明係",
       "name_en": "Axman",
       "market": "otc",
+      "core": true,
       "error": "no_data"
-    },
-    {
-      "code": "8163",
-      "name_zh": "達方",
-      "name_en": "Darfon",
-      "market": "sii",
-      "report_month": "2026-11",
-      "revenue_month": 1964014.0,
-      "revenue_prev_month": 2194688.0,
-      "revenue_prev_year_month": 1937975.0,
-      "revenue_ytd": 24711583.0,
-      "revenue_prev_year_ytd": 23091320.0,
-      "revenue_month_yoy": 1.34,
-      "revenue_month_mom": -10.51,
-      "revenue_ytd_yoy": 7.02
     },
     {
       "code": "5306",
@@ -74,7 +63,24 @@
       "revenue_prev_year_ytd": 4315164.0,
       "revenue_month_yoy": 39.17,
       "revenue_month_mom": 8.98,
-      "revenue_ytd_yoy": 15.35
+      "revenue_ytd_yoy": 15.35,
+      "core": true
+    },
+    {
+      "code": "8163",
+      "name_zh": "達方",
+      "name_en": "Darfon",
+      "market": "sii",
+      "report_month": "2026-11",
+      "revenue_month": 1964014.0,
+      "revenue_prev_month": 2194688.0,
+      "revenue_prev_year_month": 1937975.0,
+      "revenue_ytd": 24711583.0,
+      "revenue_prev_year_ytd": 23091320.0,
+      "revenue_month_yoy": 1.34,
+      "revenue_month_mom": -10.51,
+      "revenue_ytd_yoy": 7.02,
+      "core": false
     },
     {
       "code": "1526",
@@ -89,7 +95,8 @@
       "revenue_prev_year_ytd": 711965.0,
       "revenue_month_yoy": -1.43,
       "revenue_month_mom": -0.53,
-      "revenue_ytd_yoy": -16.98
+      "revenue_ytd_yoy": -16.98,
+      "core": false
     },
     {
       "code": "1517",
@@ -104,7 +111,8 @@
       "revenue_prev_year_ytd": 1837507.0,
       "revenue_month_yoy": 33.78,
       "revenue_month_mom": -0.41,
-      "revenue_ytd_yoy": 5.26
+      "revenue_ytd_yoy": 5.26,
+      "core": false
     },
     {
       "code": "4536",
@@ -119,7 +127,8 @@
       "revenue_prev_year_ytd": 8519644.0,
       "revenue_month_yoy": 27.44,
       "revenue_month_mom": -0.96,
-      "revenue_ytd_yoy": 7.21
+      "revenue_ytd_yoy": 7.21,
+      "core": false
     },
     {
       "code": "2105",
@@ -134,7 +143,8 @@
       "revenue_prev_year_ytd": 83591517.0,
       "revenue_month_yoy": 10.83,
       "revenue_month_mom": 0.13,
-      "revenue_ytd_yoy": 7.25
+      "revenue_ytd_yoy": 7.25,
+      "core": false
     },
     {
       "code": "2106",
@@ -149,7 +159,8 @@
       "revenue_prev_year_ytd": 31403475.0,
       "revenue_month_yoy": 7.59,
       "revenue_month_mom": -8.43,
-      "revenue_ytd_yoy": 6.17
+      "revenue_ytd_yoy": 6.17,
+      "core": false
     },
     {
       "code": "4559",
@@ -164,13 +175,15 @@
       "revenue_prev_year_ytd": 905727.0,
       "revenue_month_yoy": 53.62,
       "revenue_month_mom": 12.72,
-      "revenue_ytd_yoy": 40.56
+      "revenue_ytd_yoy": 40.56,
+      "core": false
     },
     {
       "code": "8938",
       "name_zh": "明安",
       "name_en": "Advanced",
       "market": "otc",
+      "core": false,
       "error": "no_data"
     },
     {
@@ -178,6 +191,7 @@
       "name_zh": "邑昇",
       "name_en": "EISO",
       "market": "otc",
+      "core": false,
       "error": "no_data"
     }
   ]
