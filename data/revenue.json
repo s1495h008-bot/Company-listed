@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T15:34:09+08:00",
+  "updated_at": "2026-12-30T02:08:53+08:00",
   "report_month": "2026-11",
   "companies": [
     {
@@ -48,8 +48,7 @@
       "revenue_prev_year_ytd": 2046997.0,
       "revenue_month_yoy": 234.34,
       "revenue_month_mom": -0.41,
-      "revenue_ytd_yoy": 17.65,
-      "fetch_failed": true
+      "revenue_ytd_yoy": 17.65
     },
     {
       "code": "6804",
@@ -65,8 +64,7 @@
       "revenue_prev_year_ytd": 1241647.0,
       "revenue_month_yoy": 85.96,
       "revenue_month_mom": 98.26,
-      "revenue_ytd_yoy": 3.28,
-      "fetch_failed": true
+      "revenue_ytd_yoy": 3.28
     },
     {
       "code": "5306",
@@ -210,8 +208,7 @@
       "revenue_prev_year_ytd": 13726121.0,
       "revenue_month_yoy": -4.27,
       "revenue_month_mom": 21.7,
-      "revenue_ytd_yoy": -3.25,
-      "fetch_failed": true
+      "revenue_ytd_yoy": -3.25
     },
     {
       "code": "5291",
@@ -227,8 +224,7 @@
       "revenue_prev_year_ytd": 995454.0,
       "revenue_month_yoy": 59.95,
       "revenue_month_mom": 7.31,
-      "revenue_ytd_yoy": 47.13,
-      "fetch_failed": true
+      "revenue_ytd_yoy": 47.13
     }
   ]
 }
